@@ -1,0 +1,6 @@
+# Single-app 4 MB layout for ESP32-C3. No OTA slots.
+# Factory app gets 0x3F0000 bytes so the Q4_0 model can sit in memory-mapped flash.
+# Name,   Type, SubType, Offset,  Size, Flags
+nvs,      data, nvs,     0x9000,  0x6000,
+phy_init, data, phy,     0xf000,  0x1000,
+factory,  app,  factory, 0x10000, 0x3F0000,

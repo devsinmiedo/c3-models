@@ -1,0 +1,6 @@
+.pio/
+firmware/test/build/
+__pycache__/
+*.pyc
+.DS_Store
+artifacts/skill_eval.txt

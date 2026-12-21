@@ -1,0 +1,15 @@
+.pio/
+**/.pio/
+.vscode/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+**/.DS_Store
+checkpoints/
+*.pt
+chess/tools/host_eval
+chess/tools/test_chess
+moon/firmware/test/build/
+moon/artifacts/skill_eval.txt
+

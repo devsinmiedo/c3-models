@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Türkçe model · ESP32-C3</title>
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <span class="mark">C3</span>
+        <div>
+          <strong>Türkçe mini model</strong>
+          <span>ESP32-C3 üzerinde çıkarım</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="chip" id="badge-link">Kart yok</span>
+        <button id="btn-board" class="primary">Kartı bağla</button>
+      </div>
+    </header>
+
+    <main class="chat" id="chat">
+      <div id="log" class="log" aria-live="polite">
+        <p class="empty">Kartı bağla. Cevap kartta üretilir. Genel sohbet botu değil.</p>
+      </div>
+      <form id="ask" class="ask">
+        <input id="text" autocomplete="off" placeholder="Sorunu yaz" disabled />
+        <button class="primary" id="btn-send" disabled>Gönder</button>
+      </form>
+      <p class="status" id="status">Chrome veya Edge. Kart bağlı değilken cevap yok.</p>
+    </main>
+  </div>
+  <script src="app.js?v=2"></script>
+</body>
+</html>
