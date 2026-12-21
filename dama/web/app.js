@@ -21,9 +21,9 @@
   function setLiveUi(live) {
     $("play").classList.toggle("live", live);
     $("board-stage").classList.toggle("locked", !live);
-    $("badge-link").textContent = live ? "Kart bağlı" : "Kart yok";
+    $("badge-link").textContent = live ? "Board connected" : "No board";
     $("badge-link").className = live ? "chip live" : "chip";
-    $("btn-board").textContent = live ? "Kes" : "Kartı bağla";
+    $("btn-board").textContent = live ? "Disconnect" : "Connect board";
     $("btn-new").hidden = !live;
   }
 
@@ -91,18 +91,18 @@
     state.history.push(hop);
     state.last = { from: C3Dama.parseSq(hop), to: C3Dama.parseSq(hop.slice(3)) };
     render();
-    if (game.chain.length) setStatus("Alma sürüyor. Aynı taşla devam et.");
-    else if (C3Dama.winner(game) >= 0) setStatus(C3Dama.winner(game) === 0 ? "Beyaz kazandı." : "Siyah kazandı.");
+    if (game.chain.length) setStatus("Capture continues. Keep moving the same piece.");
+    else if (C3Dama.winner(game) >= 0) setStatus(C3Dama.winner(game) === 0 ? "White wins." : "Black wins.");
     else {
       state.thinking = true;
-      setStatus("ESP32-C3 düşünüyor…");
+      setStatus("ESP32-C3 is thinking…");
     }
     await sendLine("MOVE " + hop);
   }
 
   function noteHop(hop) {
     if (!C3Dama.applyHop(game, hop)) {
-      setStatus("Kart hamlesi tahtayla uyuşmadı: " + hop);
+      setStatus("Board move did not match the board: " + hop);
       return;
     }
     state.history.push(hop);
@@ -112,12 +112,12 @@
 
   function handleLine(line) {
     if (line.startsWith("model c3-dama-lm")) {
-      setStatus("Kart hazır. Senin sıran.");
+      setStatus("Board ready. Your move.");
       return;
     }
     if (line.startsWith("yasadisi ")) {
       state.thinking = false;
-      setStatus("Kart bu hamleyi yasadışı saydı: " + line.slice(9));
+      setStatus("Board rejected this move: " + line.slice(9));
       return;
     }
     if (line.startsWith("sen ")) {
@@ -131,20 +131,20 @@
     }
     if (line === "alma devam") {
       state.thinking = false;
-      setStatus("Alma sürüyor.");
+      setStatus("Capture continues.");
       return;
     }
     if (line.startsWith("sira ")) {
       if (!game.chain.length) state.thinking = false;
       const win = C3Dama.winner(game);
-      if (win >= 0) setStatus(win === 0 ? "Beyaz kazandı." : "Siyah kazandı.");
-      else if (game.side === 0) setStatus("Senin sıran.");
+      if (win >= 0) setStatus(win === 0 ? "White wins." : "Black wins.");
+      else if (game.side === 0) setStatus("Your move.");
       render();
       return;
     }
     if (line.startsWith("kazanan ")) {
       state.thinking = false;
-      setStatus(line);
+      setStatus(line.indexOf("beyaz") >= 0 ? "White wins." : "Black wins.");
     }
   }
 
@@ -172,12 +172,12 @@
     state.thinking = false;
     render();
     await sendLine("NEW");
-    setStatus("Senin sıran.");
+    setStatus("Your move.");
   }
 
   async function connect() {
     if (!navigator.serial) {
-      setStatus("Web Serial için Chrome veya Edge gerekir.");
+      setStatus("Web Serial needs Chrome or Edge.");
       return;
     }
     try {
@@ -191,7 +191,7 @@
       await sendLine("INFO");
       await newGame();
     } catch (err) {
-      setStatus("Bağlantı olmadı: " + err.message);
+      setStatus("Connection failed: " + err.message);
     }
   }
 
@@ -208,7 +208,7 @@
     state.last = null;
     setLiveUi(false);
     render();
-    setStatus("Kart kesildi. Tahta kapalı.");
+    setStatus("Board disconnected. The board is locked.");
   }
 
   $("btn-board").onclick = () => { if (state.live) disconnect(); else connect(); };

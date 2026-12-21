@@ -1,101 +1,101 @@
 # c3-models
 
-ESP32-C3 SuperMini üzerinde çalışan üç ayrı model:
+Three separate models running on an ESP32-C3 SuperMini:
 
-- satranç
-- Türk daması
-- küçük Türkçe model
+- chess
+- Turkish draughts
+- a small Turkish language model
 
-Üçü de bilgisayarda eğitildi. Kart yalnızca çıkarım yapar. Wi-Fi kullanılmaz.
+All three were trained on a computer. The board only runs inference. Wi-Fi is unused.
 
-## Neden tek firmware
+## Why one firmware at a time
 
-Kartın flash'ı 4 MB. Ağırlık dosyaları:
+The board has 4 MB of flash. The weight files are:
 
-| Model | Dosya | Boyut |
+| Model | File | Size |
 | --- | --- | ---: |
-| Satranç | `chess/model/weights.bin` | 3,090,588 bayt |
-| Dama | `dama/model/weights.bin` | 3,004,188 bayt |
-| Türkçe model | `moon/artifacts/model.bin` | 3,348,688 bayt |
-| Toplam | | 9,443,464 bayt |
+| Chess | `chess/model/weights.bin` | 3,090,588 bytes |
+| Turkish draughts | `dama/model/weights.bin` | 3,004,188 bytes |
+| Turkish model | `moon/artifacts/model.bin` | 3,348,688 bytes |
+| Total | | 9,443,464 bytes |
 
-Toplam yaklaşık 9.4 MB. Üç model aynı anda 4 MB flash'a sığmaz. Karta tek firmware yazılır. Yeni model yüklenince önceki firmware ve ağırlık silinir.
+The total is about 9.4 MB. The three models do not fit together in 4 MB of flash. One firmware is written to the board at a time. Uploading a new model replaces the previous firmware and weights.
 
-## Modeller
+## Models
 
-Üçü de decoder-only Transformer.
+All three are decoder-only Transformers.
 
-| | Satranç | Dama | Türkçe model |
+| | Chess | Turkish draughts | Turkish model |
 | --- | ---: | ---: | ---: |
-| Parametre | 2,740,416 | 2,663,616 | 4,002,048 |
-| Katman | 6 | 6 | 8 |
+| Parameters | 2,740,416 | 2,663,616 | 4,002,048 |
+| Layers | 6 | 6 | 8 |
 | `d_model` | 192 | 192 | 256 |
-| Başlık | 6 sorgu / 2 KV | 6 sorgu / 2 KV | 8 sorgu / 2 KV |
+| Heads | 6 query / 2 KV | 6 query / 2 KV | 8 query / 2 KV |
 | FFN | SwiGLU 512 | SwiGLU 512 | GELU 576 |
 | Vocab | 1,972 | 1,572 | 1,280 BPE |
-| Bağlam | 128 | 175 | 128 |
-| Niceleme | Q8_0, grup 32 | Q8_0, grup 32 | Q8 dikkat ve gömme, Q4 FFN |
+| Context | 128 | 175 | 128 |
+| Quantization | Q8_0, group 32 | Q8_0, group 32 | Q8 attention and embeddings, Q4 FFN |
 
-Satranç vocab'ı UCI hamleleridir. Dama vocab'ı `b3-b4` ve `c3xc5` gibi sıçramalardır. Dama ağırlığındaki bağlam 175'tir. Firmware tamponu 176 tutar.
+The chess vocabulary is UCI moves. The draughts vocabulary is hops such as `b3-b4` and `c3xc5`. The draughts weights use a context of 175. The firmware buffer holds 176.
 
-Satranç ve dama arama yapmaz. Model bir hamle üretir. Yasal hamle maskesi geçersiz öneriyi eler. Kullanıcı beyaz oynar.
+Chess and draughts do not search. The model produces a move. A legal-move mask removes invalid suggestions. The user plays White.
 
-Türkçe model kapalı bir beceri setidir: kısa işlem, birkaç soru, kısa masal. Genel sohbet modeli değildir. Her işlemi doğru çözmez.
+The Turkish model has a closed skill set: short arithmetic, a few questions, and short stories. It is not a general chat model. It does not solve every operation correctly. Prompts need Turkish characters.
 
-## Gereksinimler
+## Requirements
 
 - ESP32-C3 SuperMini, 4 MB flash
 - PlatformIO
 - Python 3
-- Chrome veya Edge
-- USB kablosu
+- Chrome or Edge
+- USB cable
 
-Serial hızı 115200.
+Serial speed is 115200.
 
-## Karta yazma
+## Flash the board
 
-Kartta açık serial bağlantısı varsa önce kapat. Aynı anda tek model yüklenir.
+Close any open serial connection first. Only one model is installed at a time.
 
-Satranç:
+Chess:
 
 ```bash
 pio run -d chess -e esp32-c3-devkitm-1 -t upload
 ```
 
-Dama:
+Turkish draughts:
 
 ```bash
 pio run -d dama/firmware -e esp32-c3-devkitm-1 -t upload
 ```
 
-Türkçe model:
+Turkish model:
 
 ```bash
 pio run -d moon/firmware -e esp32-c3-supermini -t upload
 ```
 
-## Web arayüzü
+## Web interface
 
-Depo kökünden yerel sunucu aç:
+Start a local server from the repository root:
 
 ```bash
 python3 -m http.server 8080
 ```
 
-- satranç: http://127.0.0.1:8080/chess/web/
-- dama: http://127.0.0.1:8080/dama/web/
-- Türkçe model: http://127.0.0.1:8080/moon/web/
+- chess: http://127.0.0.1:8080/chess/web/
+- Turkish draughts: http://127.0.0.1:8080/dama/web/
+- Turkish model: http://127.0.0.1:8080/moon/web/
 
-Sayfalar Web Serial kullanır. Düğmenin adı **Kartı bağla**. Tahta ve soru kutusu kart bağlanınca açılır.
+The pages use Web Serial. The button is **Connect board**. The board view and the question box open after the board connects.
 
-1. Kartı USB ile tak.
-2. İlgili sayfayı Chrome veya Edge ile aç.
-3. **Kartı bağla** ile portu seç.
-4. Satranç veya damada hamle yap. Türkçe modelde soru yaz.
+1. Plug in the board over USB.
+2. Open the matching page in Chrome or Edge.
+3. Click **Connect board** and select the port.
+4. Play a chess or draughts move, or type a question for the Turkish model.
 
 ## Serial
 
-Satranç JSON satırı kullanır:
+Chess uses JSON lines:
 
 ```text
 PING
@@ -104,7 +104,7 @@ MOVE e2e4
 GEN
 ```
 
-Dama düz metin kullanır:
+Turkish draughts uses plain text:
 
 ```text
 INFO
@@ -112,7 +112,7 @@ NEW
 MOVE b3-b4
 ```
 
-Türkçe model doğrudan soru bekler. Türkçe karakter gerekir.
+The Turkish model expects a question directly. Turkish characters are required.
 
 ```text
 2+2 nedir
@@ -120,53 +120,53 @@ Türkiye'nin başkenti nedir
 6*7 nedir
 ```
 
-## Host test
+## Host tests
 
-Host test kart istemez. Bilgisayarda çalışır. Amaç, karta yazmadan önce kural motorunu ve dışa aktarılmış ağırlığı kontrol etmektir. Karttaki süre ölçülmez.
+Host tests do not need the board. They run on the computer. The purpose is to check the rule engine and the exported weights before flashing. They do not measure board latency.
 
-Satranç kural testi:
+Chess rules:
 
 ```bash
 make -C chess/tools test
 ```
 
-Başlangıç hamlelerini ve vocab'ı kontrol eder.
+This checks the opening moves and the vocabulary.
 
-Satranç çıkarımı:
+Chess inference:
 
 ```bash
 make -C chess/tools host_eval
 ./chess/tools/host_eval chess/model/weights.bin
 ```
 
-Karttakiyle aynı C çıkarımını yükler. Ham tahminin yasal olup olmadığına bakar.
+This loads the same C inference used on the board and checks whether the raw prediction is legal.
 
-Dama kural testi:
+Turkish draughts rules:
 
 ```bash
 cc -I dama/firmware/include -o /tmp/test_dama dama/firmware/test_dama.c dama/firmware/src/dama.c
 /tmp/test_dama
 ```
 
-Başlangıç hamlesini ve almayı kontrol eder. Bu test model çalıştırmaz.
+This checks the opening moves and a capture. It does not run the model.
 
-Türkçe model testi:
+Turkish model:
 
 ```bash
 make -C moon/firmware/test test
 ```
 
-Tokenizer'ı, greedy cevabı ve kısa soru listesini karttakiyle aynı C çıkarımından geçirir. Örnek: `2+2 nedir`.
+This runs the tokenizer, a greedy reply, and a short question list through the same C inference used on the board. Example: `2+2 nedir`.
 
-## Depo düzeni
+## Repository layout
 
 ```text
-chess/              satranç firmware, ağırlık, web, host test
-dama/               dama firmware, ağırlık, web, kural testi
-moon/               Türkçe model firmware, ağırlık, web, host test
-partitions_c3.csv   satranç ve dama flash bölümü
+chess/              chess firmware, weights, web UI, host tests
+dama/               draughts firmware, weights, web UI, rule tests
+moon/               Turkish model firmware, weights, web UI, host tests
+partitions_c3.csv   chess and draughts flash partition
 ```
 
-Satranç firmware dosyaları `chess/` altındadır. Dama firmware `dama/firmware/` içindedir. Türkçe model firmware `moon/firmware/` içindedir.
+Chess firmware files live under `chess/`. Draughts firmware lives under `dama/firmware/`. Turkish model firmware lives under `moon/firmware/`.
 
-Eğitim betikleri bu depoda yoktur. Kart üzerinde eğitim yapılmaz.
+Training scripts are not in this repository. Training does not run on the board.

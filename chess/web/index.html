@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Satranç · ESP32-C3</title>
-  <link rel="stylesheet" href="style.css?v=13" />
+  <title>Chess · ESP32-C3</title>
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <div class="shell">
@@ -12,45 +12,45 @@
       <div class="brand">
         <span class="mark">C3</span>
         <div>
-          <strong>Satranç</strong>
-          <span>ESP32-C3 üzerinde çıkarım</span>
+          <strong>Chess</strong>
+          <span>Inference on ESP32-C3</span>
         </div>
       </div>
       <div class="top-actions">
-        <span class="chip" id="badge-link">Kart yok</span>
-        <button id="btn-board" class="primary">Kartı bağla</button>
+        <span class="chip" id="badge-link">No board</span>
+        <button id="btn-board" class="primary">Connect board</button>
       </div>
     </header>
 
     <main class="play" id="play">
       <div class="player">
         <strong>ESP32-C3</strong>
-        <span>Siyah</span>
-        <em id="think">Düşünüyor</em>
+        <span>Black</span>
+        <em id="think">Thinking</em>
       </div>
       <div class="board-stage locked" id="board-stage">
         <div class="board" id="board"></div>
-        <p class="lock" id="lock">Kartı bağla. Tahta kart gelince açılır.</p>
+        <p class="lock" id="lock">Connect the board. The board unlocks after the connection.</p>
       </div>
       <div class="player">
-        <strong>Sen</strong>
-        <span>Beyaz</span>
+        <strong>You</strong>
+        <span>White</span>
       </div>
       <div class="tools">
-        <button id="btn-new" hidden>Yeni oyun</button>
+        <button id="btn-new" hidden>New game</button>
       </div>
-      <p class="status" id="status">Chrome veya Edge. Kart bağlı değilken hamle yok.</p>
+      <p class="status" id="status">Chrome or Edge. Moves stay locked until the board connects.</p>
     </main>
   </div>
 
   <div class="modal" id="promo-modal">
     <div class="box">
-      <p>Piyonu yükselt</p>
+      <p>Promote the pawn</p>
       <div class="promo" id="promo-choices"></div>
     </div>
   </div>
 
-  <script src="chess.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="chess.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

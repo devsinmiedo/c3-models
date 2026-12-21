@@ -20,9 +20,9 @@
   function setLiveUi(live) {
     $("play").classList.toggle("live", live);
     $("board-stage").classList.toggle("locked", !live);
-    $("badge-link").textContent = live ? "Kart bağlı" : "Kart yok";
+    $("badge-link").textContent = live ? "Board connected" : "No board";
     $("badge-link").className = live ? "chip live" : "chip";
-    $("btn-board").textContent = live ? "Kes" : "Kartı bağla";
+    $("btn-board").textContent = live ? "Disconnect" : "Connect board";
     $("btn-new").hidden = !live;
   }
 
@@ -157,17 +157,17 @@
   function handleDevice(msg) {
     if (!msg || !msg.type) return;
     if (msg.type === "pong" || msg.type === "info" || msg.type === "boot" || msg.type === "ready") {
-      if (!state.thinking) setStatus("Kart hazır. Senin sıran.");
+      if (!state.thinking) setStatus("Board ready. Your move.");
     }
     if (msg.type === "error") {
       state.thinking = false;
       renderBoard();
-      setStatus("Kart hata verdi: " + (msg.msg || "bilinmiyor"));
+      setStatus("Board error: " + (msg.msg || "unknown"));
     }
     if (msg.type === "gameover") {
       state.thinking = false;
       renderBoard();
-      setStatus(chess.resultText() || "Oyun bitti.");
+      setStatus(chess.resultText() || "Game over.");
     }
     if (msg.type === "move") {
       state.thinking = false;
@@ -175,7 +175,7 @@
       else renderBoard();
       if (!chess.gameOver()) {
         const last = chess.history.length ? chess.history[chess.history.length - 1].san : msg.ai_move;
-        setStatus("ESP32 oynadı: " + last + (msg.ms != null ? " · " + msg.ms + " ms" : ""));
+        setStatus("ESP32 played: " + last + (msg.ms != null ? " · " + msg.ms + " ms" : ""));
       }
     }
   }
@@ -200,7 +200,7 @@
     if (!applyUci(uci) || chess.gameOver()) return;
     state.thinking = true;
     setThinkingUi();
-    setStatus("ESP32-C3 düşünüyor…");
+    setStatus("ESP32-C3 is thinking…");
     await sendLine("MOVE " + uci);
   }
 
@@ -214,12 +214,12 @@
     await sendLine("NEW");
     await sendLine("SET temp 0.15");
     await sendLine("SET mode masked");
-    setStatus("Senin sıran.");
+    setStatus("Your move.");
   }
 
   async function connect() {
     if (!navigator.serial) {
-      setStatus("Web Serial için Chrome veya Edge gerekir.");
+      setStatus("Web Serial needs Chrome or Edge.");
       return;
     }
     try {
@@ -233,7 +233,7 @@
       await sendLine("PING");
       await newGame();
     } catch (err) {
-      setStatus("Bağlantı olmadı: " + err.message);
+      setStatus("Connection failed: " + err.message);
     }
   }
 
@@ -249,7 +249,7 @@
     state.last = null;
     setLiveUi(false);
     renderBoard();
-    setStatus("Kart kesildi. Tahta kapalı.");
+    setStatus("Board disconnected. The board is locked.");
   }
 
   $("btn-board").onclick = () => { if (state.live) disconnect(); else connect(); };

@@ -253,8 +253,8 @@
 
     resultText() {
       if (!this.gameOver()) return "";
-      if (this.inCheck()) return this.turn === "w" ? "Siyah mat etti" : "Beyaz mat etti";
-      return "Pat";
+      if (this.inCheck()) return this.turn === "w" ? "Black wins by checkmate" : "White wins by checkmate";
+      return "Stalemate";
     }
   }
 

@@ -16,9 +16,9 @@
 
   function setLiveUi(live) {
     $("chat").classList.toggle("live", live);
-    $("badge-link").textContent = live ? "Kart bağlı" : "Kart yok";
+    $("badge-link").textContent = live ? "Board connected" : "No board";
     $("badge-link").className = live ? "chip live" : "chip";
-    $("btn-board").textContent = live ? "Kes" : "Kartı bağla";
+    $("btn-board").textContent = live ? "Disconnect" : "Connect board";
     setBusy(state.busy);
   }
 
@@ -47,8 +47,8 @@
   function finishReply() {
     state.busy = false;
     setBusy(false);
-    if (state.replyEl && !state.replyEl.textContent.trim()) state.replyEl.textContent = "Kart boş cevap verdi.";
-    setStatus("Hazır.");
+    if (state.replyEl && !state.replyEl.textContent.trim()) state.replyEl.textContent = "The board returned an empty reply.";
+    setStatus("Ready.");
   }
 
   function handleChunk(text) {
@@ -102,13 +102,13 @@
     state.buf = "";
     state.replyEl = addBubble("bot", "");
     setBusy(true);
-    setStatus("Kart yazıyor. Bu birkaç saniye sürebilir.");
+    setStatus("The board is writing. This can take a few seconds.");
     await sendLine(prompt);
   }
 
   async function connect() {
     if (!navigator.serial) {
-      setStatus("Web Serial için Chrome veya Edge gerekir.");
+      setStatus("Web Serial needs Chrome or Edge.");
       return;
     }
     try {
@@ -124,10 +124,10 @@
       await sendLine("/t 0");
       await waitPrompt(2500);
       setBusy(false);
-      setStatus("Kart bağlı. Soru yaz.");
+      setStatus("Board connected. Ask in Turkish.");
       $("text").focus();
     } catch (err) {
-      setStatus("Bağlantı olmadı: " + err.message);
+      setStatus("Connection failed: " + err.message);
     }
   }
 
@@ -139,7 +139,7 @@
     try { if (state.port) await state.port.close(); } catch (_) {}
     state.reader = state.writer = state.port = null;
     setLiveUi(false);
-    setStatus("Kart kesildi. Cevap yok.");
+    setStatus("Board disconnected. No reply.");
   }
 
   $("btn-board").onclick = () => { if (state.live) disconnect(); else connect(); };
